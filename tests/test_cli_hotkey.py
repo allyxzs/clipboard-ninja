@@ -37,7 +37,7 @@ def test_cli_version(tmp_path):
         env=_env(tmp_path),
     )
     assert p.returncode == 0
-    assert p.stdout.strip() == "clipboard-ninja 1.0.0"
+    assert p.stdout.strip() == "clipboard-ninja 1.1.0"
 
 
 def test_cli_help_nao_abre_gui(tmp_path):
@@ -110,4 +110,4 @@ def test_versao_do_pyproject_confere_com_o_modulo():
         text = f.read()
     match = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
     assert match is not None
-    assert match.group(1) == ninja_mod.__version__ == "1.0.0"
+    assert match.group(1) == ninja_mod.__version__ == "1.1.0"

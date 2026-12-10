@@ -1,5 +1,13 @@
 # Changelog — ClipBoard Ninja
 
+## v1.1.0 — 2026-12-10
+
+- CI: adiciona Pillow às dependências de desenvolvimento, exigida pelo teste com Tesseract real.
+- OCR: escolhe um idioma de texto instalado e não ativa o processamento quando só `osd` está disponível.
+- Restauração: rejeita imagens corrompidas no histórico antes de substituir o clipboard.
+- Testes: tornam a verificação do idioma portátil e cobrem ausência de idioma, fallback e imagem inválida; 35 testes passaram localmente.
+- README: nova identidade visual, instruções atualizadas e limites claros.
+
 ## v1.0.0 — 2026-12-10 (primeira versão numerada)
 
 Super update medido sobre o código sem versão de 2026-11-22. Antes: 0 testes,

@@ -196,3 +196,52 @@ def test_restore_imagem_sem_texto_avisa(window):
     win.restore(text_only=True)
     pump(qapp)
     assert "ainda não tem texto reconhecido" in win.status.text()
+
+
+def test_tesseract_sem_idiomas_nao_inicia_ocr(
+    qapp, tmp_path, fake_tesseract, monkeypatch
+):
+    from storage import History
+
+    monkeypatch.setattr(
+        ninja_mod.subprocess,
+        "check_output",
+        lambda *args, **kwargs: "List of available languages (1):\nosd\n",
+    )
+    store = History(str(tmp_path / "history.sqlite3"))
+    win = ninja_mod.Ninja(qapp, store)
+    try:
+        assert win.tesseract is False
+        win.clip.setImage(make_image(color="green"))
+        pump(qapp)
+        assert (
+            store.db.execute("SELECT state FROM clips").fetchone()[0]
+            == "OCR indisponível"
+        )
+    finally:
+        win.close()
+
+
+def test_tesseract_usa_idioma_instalado(qapp, tmp_path, fake_tesseract, monkeypatch):
+    from storage import History
+
+    monkeypatch.setattr(
+        ninja_mod.subprocess,
+        "check_output",
+        lambda *args, **kwargs: "List of available languages (1):\nfra\n",
+    )
+    win = ninja_mod.Ninja(qapp, History(str(tmp_path / "history.sqlite3")))
+    try:
+        assert win.tesseract is True
+        assert win.lang == "fra"
+    finally:
+        win.close()
+
+
+def test_imagem_corrompida_nao_substitui_clipboard(window):
+    win, store, qapp = window
+    store.add("imagem", "", b"nao-e-um-png")
+    win.refresh()
+    win.restore()
+    pump(qapp)
+    assert "Imagem inválida" in win.status.text()

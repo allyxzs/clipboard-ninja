@@ -20,7 +20,7 @@ from PyQt5 import QtWidgets as W
 from hotkey import register
 from storage import History
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # Estados de OCR que nunca concluíram: copiar a imagem de novo tenta outra vez.
 OCR_FAILED_STATES = frozenset(
@@ -154,8 +154,15 @@ class Ninja(W.QWidget):
             langs = subprocess.check_output(
                 ["tesseract", "--list-langs"], timeout=4, text=True
             ).splitlines()
-            self.tesseract = True
-            self.lang = "+".join(x for x in ("por", "eng") if x in langs) or "por"
+            available = [
+                x for x in langs if x and x != "osd" and not x.startswith("List of")
+            ]
+            chosen = [x for x in ("por", "eng") if x in available]
+            if not chosen and available:
+                chosen = [available[0]]
+            if chosen:
+                self.tesseract = True
+                self.lang = "+".join(chosen)
         except (OSError, subprocess.SubprocessError):
             pass
         self.clip.dataChanged.connect(self.capture)
@@ -285,7 +292,11 @@ class Ninja(W.QWidget):
             return
         body, img = row
         if img and not text_only:
-            self.clip.setImage(G.QImage.fromData(img))
+            restored = G.QImage.fromData(img)
+            if restored.isNull():
+                self.info("Imagem inválida no histórico.")
+                return
+            self.clip.setImage(restored)
         elif body:
             self.clip.setText(body)
         else:
