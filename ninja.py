@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 """ClipBoard Ninja — histórico de textos e imagens da área de transferência.
 
 Desktop Linux (X11): captura textos e imagens copiados, guarda em SQLite
