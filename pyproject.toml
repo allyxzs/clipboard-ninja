@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clipboard-ninja"
+version = "1.0.0"
+description = "Histórico de textos e imagens da área de transferência para desktop Linux (PyQt5 + Tesseract OCR)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "allyxzs" }]
+dependencies = [
+    "PyQt5>=5.15",
+    "python-xlib>=0.33",
+]
+
+[project.scripts]
+clipboard-ninja = "ninja:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.setuptools]
+py-modules = ["ninja", "storage", "hotkey"]
+
+[tool.ruff]
+target-version = "py310"
