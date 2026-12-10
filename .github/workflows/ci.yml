@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Instalar dependências de sistema (Qt offscreen + Tesseract)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgl1 libegl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
+            tesseract-ocr tesseract-ocr-por tesseract-ocr-eng
+
+      - name: Instalar o projeto
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .[dev]
+
+      - name: Lint e formatação (Ruff)
+        run: |
+          ruff check ninja.py storage.py hotkey.py tests/
+          ruff format --check ninja.py storage.py hotkey.py tests/
+
+      - name: Testes (Qt offscreen, sem display)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          pytest -v tests/
+
+      - name: Smoke test da CLI
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          clipboard-ninja --version
+          clipboard-ninja --help
